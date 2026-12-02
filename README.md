@@ -114,7 +114,7 @@ Turn it on with a `price:` section in `config.yaml`:
 
 ```yaml
 price:
-  zone: LZ_WEST            # your ERCOT load zone: LZ_WEST, LZ_NORTH, LZ_SOUTH or LZ_HOUSTON
+  zone: LZ_WEST            # your ERCOT load zone or hub (see below)
   pool_fee_pct: 2
   adder_per_mwh: 0         # anything you pay per MWh on top of the wholesale price
   # efficiency_j_th: 29.5  # for models the agent doesn't recognise (or set it per miner)
@@ -126,7 +126,8 @@ price:
 
 How it behaves:
 
-* **Prices.** The latest 15-minute load-zone price comes from [LoadSettle](https://loadsettle.com/mining) (`https://loadsettle.com/api/live`), checked every 5 minutes. ERCOT publishes each price after its interval ends, so the price the agent acts on trails real time by 15 to 30 minutes. On West Texas prices over the last year, that lag gave up about 6% of the gain from sleeping, compared with perfect hindsight.
+* **Zone or hub.** Most indexed retail plans pay the load-zone price: `LZ_WEST`, `LZ_NORTH`, `LZ_SOUTH` or `LZ_HOUSTON`. If your contract or sell-back settles at a trading hub, use the hub: `HB_WEST`, `HB_NORTH`, `HB_SOUTH`, `HB_HOUSTON`, or `HB_PAN` for the Panhandle, which often goes negative when the wind is high.
+* **Prices.** The latest 15-minute price comes from [LoadSettle](https://loadsettle.com/mining) (`https://loadsettle.com/api/live`), checked every 5 minutes. ERCOT publishes each price after its interval ends, so the price the agent acts on trails real time by 15 to 30 minutes. On West Texas prices over the last year, that lag gave up about 6% of the gain from sleeping, compared with perfect hindsight.
 * **Hashprice.** It's fetched every 6 hours from LoadSettle's daily figure. If that can't be reached, the agent works it out from [mempool.space](https://mempool.space) data: difficulty, the last 144 blocks' rewards and the BTC price.
 * **Efficiency.** The agent uses the miner's rated J/TH, looked up from its model. Set `efficiency_j_th` per miner, or fleet-wide under `price:`, for other models or custom tunes.
 * **What wins.** A manual override beats everything. Schedule windows beat price mode, and price mode decides only outside them.
@@ -139,7 +140,7 @@ Check the numbers before you turn it on:
 curtail price --zone LZ_WEST
 ```
 
-That prints the current price, today's hashprice, each common Antminer's breakeven and whether it would mine or sleep right now. Use `--efficiency 25` for your own rig, and `--pool-fee` and `--adder` for your costs. [loadsettle.com/mining](https://loadsettle.com/mining) shows how often each rig would have slept over the last year in each zone, and what that was worth per MW.
+That prints the current price, today's hashprice, each common Antminer's breakeven and whether it would mine or sleep right now. Use `--efficiency 25` for your own rig, and `--pool-fee` and `--adder` for your costs. [loadsettle.com/mining](https://loadsettle.com/mining) shows how often each rig would have slept over the last year in each zone and hub, and what that was worth per MW.
 
 **Limits.**
 

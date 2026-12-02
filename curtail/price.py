@@ -8,7 +8,7 @@ Each miner's breakeven, in $/MWh:
 more on power than it mines, so it sleeps; when the price falls back below, it wakes.
 
 Data (both public, no account):
-  * the latest 15-minute ERCOT load-zone price from LoadSettle (https://loadsettle.com/api/live, updated every
+  * the latest 15-minute ERCOT load-zone or hub price from LoadSettle (https://loadsettle.com/api/live, updated every
     5 minutes; the price trails real time by 15-30 minutes because ERCOT publishes it after each interval);
   * the daily hashprice from LoadSettle (https://loadsettle.com/data/mining/hashprice.json), worked out from
     mempool.space data; if LoadSettle can't be reached, the agent works it out from mempool.space itself.
@@ -27,7 +27,8 @@ import httpx
 
 log = logging.getLogger("curtail.price")
 
-ZONES = ("LZ_WEST", "LZ_NORTH", "LZ_SOUTH", "LZ_HOUSTON")
+# Load zones (what most retail index plans settle at) and trading hubs (hub-settled contracts; HB_PAN is the Panhandle).
+ZONES = ("LZ_WEST", "LZ_NORTH", "LZ_SOUTH", "LZ_HOUSTON", "HB_WEST", "HB_NORTH", "HB_SOUTH", "HB_HOUSTON", "HB_PAN")
 LIVE_URL = "https://loadsettle.com/api/live"
 HASHPRICE_URL = "https://loadsettle.com/data/mining/hashprice.json"
 MEMPOOL_API = "https://mempool.space/api/v1"

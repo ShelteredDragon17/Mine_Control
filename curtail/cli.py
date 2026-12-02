@@ -132,7 +132,8 @@ def main(argv=None) -> None:
     p.set_defaults(fn=_run)
 
     p = sub.add_parser("price", help="show the ERCOT price, today's hashprice and each rig's breakeven")
-    p.add_argument("--zone", default="LZ_WEST", choices=["LZ_WEST", "LZ_NORTH", "LZ_SOUTH", "LZ_HOUSTON"])
+    from .price import ZONES
+    p.add_argument("--zone", default="LZ_WEST", choices=list(ZONES), help="load zone or hub (default LZ_WEST)")
     p.add_argument("--efficiency", type=float, help="your rig's J/TH (default: a table of common Antminers)")
     p.add_argument("--pool-fee", type=float, default=2.0, help="pool fee, %% (default 2)")
     p.add_argument("--adder", type=float, default=0.0, help="$/MWh you pay on top of the wholesale price (default 0)")

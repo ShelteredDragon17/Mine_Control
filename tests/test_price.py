@@ -16,7 +16,7 @@ FRESH_AT = "2026-11-20T22:00-06:00"
 
 
 def live_reply(west: float, at: str = FRESH_AT) -> dict:
-    return {"market": "ercot", "prices": {"at": at, "LZ_WEST": west, "LZ_NORTH": 23.1, "LZ_SOUTH": 23.6, "LZ_HOUSTON": 23.7}}
+    return {"market": "ercot", "prices": {"at": at, "LZ_WEST": west, "LZ_NORTH": 23.1, "LZ_SOUTH": 23.6, "LZ_HOUSTON": 23.7, "HB_PAN": -4.2}}
 
 
 def hash_reply(hp: float = 26.38, at: str | None = None) -> dict:
@@ -69,7 +69,7 @@ def test_hashprice_from_mempool():
 # ---------- config ----------
 def test_conf_validation():
     with pytest.raises(ValueError):
-        pr.PriceConf(zone="HB_WEST")
+        pr.PriceConf(zone="HB_BUSAVG")
     with pytest.raises(ValueError):
         pr.PriceConf(zone="LZ_WEST", when_stale="maybe")
     with pytest.raises(ValueError):
@@ -238,3 +238,11 @@ async def test_status_page_shows_price(tmp_path, sim):
     assert "Price mode, ERCOT LZ_WEST" in body and "breakeven $79.79/MWh" in body
     assert data["price"]["zone"] == "LZ_WEST" and data["price"]["hashprice"] == 26.38
     json.dumps(data)
+
+
+@pytest.mark.asyncio
+async def test_feed_reads_a_hub_price():
+    client, _ = mock_client({pr.LIVE_URL: live_reply(55.0), pr.HASHPRICE_URL: hash_reply(26.38)})
+    feed = pr.PriceFeed(pr.PriceConf(zone="HB_PAN"), client=client)
+    await feed.refresh()
+    assert feed.price == -4.2
